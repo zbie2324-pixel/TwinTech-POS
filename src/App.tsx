@@ -1,3 +1,4 @@
+
 import { NexoPopupProvider } from './NexoPopup';
 import { useState, useEffect } from 'react';
 import type { FormEvent } from 'react';
@@ -13,6 +14,8 @@ import {
   LogOut,
   LockKeyhole,
   Building2,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 
 import Dashboard from './Dashboard';
@@ -44,20 +47,12 @@ type RecentSale = {
   created_at: string;
 };
 
-// =====================================
-// CURRENCY FORMAT
-// =====================================
-
 function formatCurrency(value: number | string | null) {
   return `₱${Number(value ?? 0).toLocaleString('en-PH', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
 }
-
-// =====================================
-// PHILIPPINE DATE FORMAT
-// =====================================
 
 function formatSaleTime(date: string) {
   return new Intl.DateTimeFormat('en-PH', {
@@ -79,6 +74,7 @@ function App() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
   const [showSignup, setShowSignup] = useState(false);
@@ -89,35 +85,17 @@ function App() {
   const [organizationName, setOrganizationName] = useState('');
   const [organizationId, setOrganizationId] = useState('');
 
-  // =====================================
-  // RECENT TRANSACTIONS
-  // =====================================
-
-  const [recentTransactions, setRecentTransactions] = useState<RecentSale[]>(
-    []
-  );
+  const [recentTransactions, setRecentTransactions] = useState<RecentSale[]>([]);
   const [salesLoading, setSalesLoading] = useState(false);
-
-  // =====================================
-  // COMPANY SETUP
-  // =====================================
 
   const [setupCompanyName, setSetupCompanyName] = useState('');
   const [setupMarkup, setSetupMarkup] = useState('0');
   const [setupError, setSetupError] = useState('');
   const [setupLoading, setSetupLoading] = useState(false);
 
-  // =====================================
-  // RESET DASHBOARD DATA
-  // =====================================
-
   function resetDashboardData() {
     setRecentTransactions([]);
   }
-
-  // =====================================
-  // LOAD RECENT TRANSACTIONS
-  // =====================================
 
   async function loadSalesDashboard(orgId: string) {
     setSalesLoading(true);
@@ -141,10 +119,6 @@ function App() {
       setSalesLoading(false);
     }
   }
-
-  // =====================================
-  // LOAD ORGANIZATION
-  // =====================================
 
   async function loadOrganization(userId: string) {
     setConnectionStatus('checking');
@@ -185,15 +159,10 @@ function App() {
     setOrganizationName(organization.name);
     setOrganizationId(organization.id);
 
-    // Load recent transactions
     await loadSalesDashboard(organization.id);
 
     setConnectionStatus('connected');
   }
-
-  // =====================================
-  // AUTHENTICATION
-  // =====================================
 
   useEffect(() => {
     let mounted = true;
@@ -266,10 +235,6 @@ function App() {
     };
   }, []);
 
-  // =====================================
-  // OWNER LOGIN
-  // =====================================
-
   async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
@@ -291,10 +256,6 @@ function App() {
       setLoginLoading(false);
     }
   }
-
-  // =====================================
-  // COMPANY SETUP
-  // =====================================
 
   async function handleCompanySetup(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -337,10 +298,6 @@ function App() {
     }
   }
 
-  // =====================================
-  // LOGOUT
-  // =====================================
-
   async function handleLogout() {
     const { error } = await supabase.auth.signOut();
 
@@ -348,10 +305,6 @@ function App() {
       console.error('Logout error:', error.message);
     }
   }
-
-  // =====================================
-  // LOADING SCREEN
-  // =====================================
 
   if (authLoading) {
     return (
@@ -362,9 +315,7 @@ function App() {
             alt="TwinTech Digital"
             className="mx-auto mb-4 h-20 w-20 rounded-2xl object-contain"
           />
-
           <h1 className="text-2xl font-bold tracking-widest">TwinTech Digital</h1>
-
           <p className="mt-3 text-sm text-slate-300">
             Checking your session...
           </p>
@@ -372,10 +323,6 @@ function App() {
       </div>
     );
   }
-
-  // =====================================
-  // LOGIN AND SIGNUP
-  // =====================================
 
   const kioskCompanyCode =
     new URLSearchParams(window.location.search).get('kiosk')?.trim() || '';
@@ -442,15 +389,27 @@ function App() {
                 Password
               </label>
 
-              <input
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-[#8795A8] focus:ring-2 focus:ring-slate-200"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="w-full rounded-lg border border-slate-300 px-4 py-3 pr-12 outline-none transition focus:border-[#8795A8] focus:ring-2 focus:ring-slate-200"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute inset-y-0 right-0 flex items-center px-4 text-slate-500 transition hover:text-[#101D32]"
+                >
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
+              </div>
             </div>
 
             {loginError && (
@@ -493,18 +452,12 @@ function App() {
     );
   }
 
-  // =====================================
-  // ORGANIZATION LOADING
-  // =====================================
-
   if (connectionStatus === 'checking') {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#101D32]">
         <div className="text-center text-white">
           <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-slate-500 border-t-white" />
-
           <h2 className="text-xl font-bold">TwinTech Digital</h2>
-
           <p className="mt-2 text-sm text-slate-300">
             Loading your business workspace...
           </p>
@@ -512,10 +465,6 @@ function App() {
       </div>
     );
   }
-
-  // =====================================
-  // COMPANY SETUP FOR VERIFIED OWNER
-  // =====================================
 
   if (connectionStatus === 'no-organization') {
     return (
@@ -531,8 +480,7 @@ function App() {
             </h1>
 
             <p className="mt-2 text-sm text-slate-500">
-              Your email is verified. Set up your business workspace to
-              continue.
+              Your email is verified. Set up your business workspace to continue.
             </p>
           </div>
 
@@ -541,7 +489,6 @@ function App() {
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Company Name
               </label>
-
               <input
                 required
                 value={setupCompanyName}
@@ -555,7 +502,6 @@ function App() {
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Default Product Markup (%)
               </label>
-
               <input
                 type="number"
                 min="0"
@@ -568,8 +514,7 @@ function App() {
             </div>
 
             <p className="text-xs text-slate-500">
-              Your company code and business workspace will be generated after
-              setup.
+              Your company code and business workspace will be generated after setup.
             </p>
 
             {setupError && (
@@ -598,10 +543,6 @@ function App() {
     );
   }
 
-  // =====================================
-  // ORGANIZATION ACCESS ERROR
-  // =====================================
-
   if (connectionStatus === 'error' || !organizationId) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-100 p-6">
@@ -609,12 +550,9 @@ function App() {
           <h2 className="text-xl font-bold text-[#101D32]">
             Organization Access Error
           </h2>
-
           <p className="mt-3 text-sm text-slate-500">
-            Unable to load your business workspace. Please sign out and try
-            again.
+            Unable to load your business workspace. Please sign out and try again.
           </p>
-
           <button
             onClick={handleLogout}
             className="mt-6 rounded-lg bg-[#101D32] px-5 py-3 text-sm font-semibold text-white"
@@ -625,10 +563,6 @@ function App() {
       </div>
     );
   }
-
-  // =====================================
-  // MAIN APPLICATION
-  // =====================================
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-800">
@@ -648,7 +582,6 @@ function App() {
         <header className="sticky top-0 z-10 flex h-20 items-center justify-between border-b border-slate-200 bg-white px-6">
           <div>
             <h2 className="text-lg font-bold">{active}</h2>
-
             <p className="text-xs text-slate-500">
               TwinTech Digital · Database connected
             </p>
@@ -672,11 +605,9 @@ function App() {
                 <p className="max-w-[180px] truncate text-sm font-semibold">
                   {session.user.email}
                 </p>
-
                 <p className="text-xs text-slate-500">
                   {organizationName || 'Owner'}
                 </p>
-
                 <button
                   onClick={handleLogout}
                   className="mt-1 flex items-center gap-1 text-xs font-semibold text-red-600 hover:underline"
@@ -692,12 +623,12 @@ function App() {
         <div className="p-6 md:p-8">
           {active.trim() === 'POS' ? (
             <POS organizationId={organizationId} />
-            ) : active === 'Products & Inventory' ? (
-              <Products organizationId={organizationId} />
-            ) : active === 'Ingredients Management' ? (
-              <Ingredients organizationId={organizationId} />
-              ) : active === 'Recipe Management' ? (
-                <RecipeManagement organizationId={organizationId} />
+          ) : active === 'Products & Inventory' ? (
+            <Products organizationId={organizationId} />
+          ) : active === 'Ingredients Management' ? (
+            <Ingredients organizationId={organizationId} />
+          ) : active === 'Recipe Management' ? (
+            <RecipeManagement organizationId={organizationId} />
           ) : active === 'Employee Management' ? (
             <Employees organizationId={organizationId} />
           ) : active === 'Company Payment Settings' ? (
@@ -716,14 +647,10 @@ function App() {
             <KioskOrders organizationId={organizationId} />
           ) : active === 'Dashboard' ? (
             <div className="space-y-6">
-              {/* NEW DASHBOARD COMPONENT */}
-
               <Dashboard
                 organizationId={organizationId}
                 onNavigate={setActive}
               />
-
-              {/* RECENT TRANSACTIONS - PRESERVED FROM ORIGINAL APP */}
 
               <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <div className="mb-5 flex items-center justify-between">
@@ -731,7 +658,6 @@ function App() {
                     <h3 className="font-bold text-[#101D32]">
                       Recent Transactions
                     </h3>
-
                     <p className="text-sm text-slate-500">
                       Latest business transactions
                     </p>
@@ -755,11 +681,9 @@ function App() {
                       size={32}
                       className="mx-auto mb-3 text-slate-300"
                     />
-
                     <p className="text-sm font-medium text-slate-500">
                       No transactions available yet.
                     </p>
-
                     <p className="mt-1 text-xs text-slate-400">
                       Your latest sales will appear here.
                     </p>
@@ -769,20 +693,13 @@ function App() {
                     <table className="w-full min-w-[650px] text-left">
                       <thead>
                         <tr className="border-b border-slate-200 text-xs uppercase text-slate-400">
-                          <th className="px-3 py-3 font-semibold">
-                            Transaction
-                          </th>
-
+                          <th className="px-3 py-3 font-semibold">Transaction</th>
                           <th className="px-3 py-3 font-semibold">Customer</th>
-
                           <th className="px-3 py-3 font-semibold">Date</th>
-
                           <th className="px-3 py-3 font-semibold">Payment</th>
-
                           <th className="px-3 py-3 text-right font-semibold">
                             Amount
                           </th>
-
                           <th className="px-3 py-3 text-center font-semibold">
                             Status
                           </th>
@@ -798,23 +715,18 @@ function App() {
                             <td className="px-3 py-4 text-sm font-semibold text-[#101D32]">
                               {sale.transaction_number || `#${sale.id}`}
                             </td>
-
                             <td className="px-3 py-4 text-sm text-slate-600">
                               {sale.customer_name || 'Walk-in Customer'}
                             </td>
-
                             <td className="px-3 py-4 text-xs text-slate-500">
                               {formatSaleTime(sale.created_at)}
                             </td>
-
                             <td className="px-3 py-4 text-sm text-slate-600">
                               {sale.payment_method || 'N/A'}
                             </td>
-
                             <td className="px-3 py-4 text-right text-sm font-semibold text-[#101D32]">
                               {formatCurrency(sale.total_amount)}
                             </td>
-
                             <td className="px-3 py-4 text-center">
                               <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-medium capitalize text-slate-600">
                                 {sale.status || 'Recorded'}
@@ -835,14 +747,10 @@ function App() {
           ) : (
             <div className="flex min-h-[400px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
               <Package size={42} className="mb-4 text-slate-300" />
-
               <h2 className="text-xl font-bold text-[#101D32]">{active}</h2>
-
               <p className="mt-2 max-w-md text-sm text-slate-500">
-                This module is being prepared. Its features will be added in the
-                next development phase.
+                This module is being prepared. Its features will be added in the next development phase.
               </p>
-
               <button
                 onClick={() => setActive('Dashboard')}
                 className="mt-6 rounded-lg bg-[#101D32] px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700"
