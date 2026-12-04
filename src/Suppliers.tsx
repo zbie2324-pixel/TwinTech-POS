@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
@@ -10,7 +11,6 @@ import {
   Loader2,
   Mail,
   Phone,
-  MapPin,
   Users,
   Power,
 } from 'lucide-react';
@@ -95,7 +95,7 @@ export default function Suppliers({ organizationId }: Props) {
   }
 
   useEffect(() => {
-    loadSuppliers();
+    void loadSuppliers();
   }, [organizationId]);
 
   const filteredSuppliers = useMemo(() => {

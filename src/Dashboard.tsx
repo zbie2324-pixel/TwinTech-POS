@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from 'react';
 import {
   ShoppingCart,
@@ -78,20 +79,18 @@ export default function Dashboard({ organizationId, onNavigate }: Props) {
 
         supabase
           .from('sales_returns')
-          .select(
-            `
-              id,
-              return_number,
-              refund_amount,
-              created_at,
-              sales_return_items (
-                product_name,
-                quantity,
-                item_condition,
-                restock
-              )
-            `
-          )
+          .select(`
+            id,
+            return_number,
+            refund_amount,
+            created_at,
+            sales_return_items (
+              product_name,
+              quantity,
+              item_condition,
+              restock
+            )
+          `)
           .eq('organization_id', organizationId)
           .order('created_at', { ascending: false }),
       ]);
@@ -132,6 +131,7 @@ export default function Dashboard({ organizationId, onNavigate }: Props) {
 
   const monthlySales = useMemo(() => {
     const now = new Date();
+
     const months = Array.from({ length: 6 }, (_, index) => {
       const date = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
 
@@ -163,11 +163,6 @@ export default function Dashboard({ organizationId, onNavigate }: Props) {
     0
   );
 
-  const totalReturnedItems = returns.reduce(
-    (sum, record) => sum + (record.sales_return_items ?? []).length,
-    0
-  );
-
   const conditionCounts = returns.reduce(
     (counts, record) => {
       (record.sales_return_items ?? []).forEach((item) => {
@@ -195,9 +190,9 @@ export default function Dashboard({ organizationId, onNavigate }: Props) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-        <h1 className="text-2xl font-bold text-[#101D32]">
-  Welcome to TwinTech Digital
-</h1>
+          <h1 className="text-2xl font-bold text-[#101D32]">
+            Welcome to TwinTech Digital
+          </h1>
           <p className="mt-1 text-sm text-slate-500">
             Your business operations, connected in one system.
           </p>
@@ -469,7 +464,9 @@ export default function Dashboard({ organizationId, onNavigate }: Props) {
         <div className="mb-5 flex items-center justify-between">
           <div>
             <h2 className="font-bold text-[#101D32]">Recent Returns</h2>
-            <p className="text-sm text-slate-500">Latest return transactions</p>
+            <p className="text-sm text-slate-500">
+              Latest return transactions
+            </p>
           </div>
           <button
             onClick={() => onNavigate('Returns & Refunds')}

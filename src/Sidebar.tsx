@@ -24,7 +24,6 @@ import {
   Boxes,
   CookingPot,
   QrCode,
-  Bell,
   BookOpen,
 } from 'lucide-react';
 import { supabase } from './supabase';
@@ -101,6 +100,7 @@ const groups = [
 const VISIBLE_ITEMS = [
   'POS',
   'Quotations',
+  'Self-Service Kiosk',
   'Sales History',
   'Returns & Refunds',
   'Products & Inventory',
@@ -124,9 +124,9 @@ export default function Sidebar({
     'Settings',
   ]);
 
-  const [pendingKioskOrders, setPendingKioskOrders] = useState(0);
   const [sidebarLogoUrl, setSidebarLogoUrl] = useState('');
   const [companyName, setCompanyName] = useState('');
+  const [pendingKioskOrders, setPendingKioskOrders] = useState(0);
 
   const visibleGroups = groups
     .map((group) => ({
@@ -265,7 +265,7 @@ export default function Sidebar({
     };
   }, [organizationId]);
 
-  // Preserve kiosk notification monitoring
+  // Monitor pending kiosk orders
   useEffect(() => {
     if (!organizationId) {
       setPendingKioskOrders(0);
@@ -432,6 +432,7 @@ export default function Sidebar({
                   <div className="ml-5 mt-1 space-y-1 border-l border-white/10 pl-3">
                     {group.items.map((item) => {
                       const ItemIcon = item.icon;
+                      const isKiosk = item.name === 'Self-Service Kiosk';
 
                       return (
                         <button
@@ -445,6 +446,14 @@ export default function Sidebar({
                         >
                           <ItemIcon size={16} />
                           <span className="flex-1">{item.name}</span>
+
+                          {isKiosk && pendingKioskOrders > 0 && (
+                            <span className="min-w-5 rounded-full bg-red-500 px-1.5 py-0.5 text-center text-[10px] font-bold text-white">
+                              {pendingKioskOrders > 99
+                                ? '99+'
+                                : pendingKioskOrders}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
